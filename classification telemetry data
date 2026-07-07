@@ -1,0 +1,82 @@
+# Telemetry Classification & Visualization Report
+
+We trained and evaluated two classification algorithms (Logistic Regression and Random Forest) using the 22 features (15 engineering metrics + 7 log parameters) to predict 13 failure modes. We then generated heatmaps visualizing the relationships between these features (x-axis) and failure modes (y-axis).
+
+---
+
+## 1. Classification Performance
+
+The models achieved nearly perfect classification performance, validating the feature engineering pipeline:
+
+- **Logistic Regression Test Accuracy**: `99.98%`
+- **Random Forest Test Accuracy**: `100.00%`
+
+### Random Forest Classification Report
+```
+                    precision    recall  f1-score   support
+
+        BAD_DEPLOY       1.00      1.00      1.00       312
+    CACHE_STAMPEDE       1.00      1.00      1.00       312
+ CASCADING_FAILURE       1.00      1.00      1.00       312
+    CPU_SATURATION       1.00      1.00      1.00       312
+       DB_SLOWDOWN       1.00      1.00      1.00       312
+DEPENDENCY_TIMEOUT       1.00      1.00      1.00       312
+DISK_IO_SATURATION       1.00      1.00      1.00       312
+       ERROR_STORM       1.00      1.00      1.00       312
+     LATENCY_SPIKE       1.00      1.00      1.00       312
+       MEMORY_LEAK       1.00      1.00      1.00       312
+              NONE       1.00      1.00      1.00       312
+      QUEUE_BACKUP       1.00      1.00      1.00       312
+       RETRY_STORM       1.00      1.00      1.00       312
+
+          accuracy                           1.00      4056
+         macro avg       1.00      1.00      1.00      4056
+      weighted avg       1.00      1.00      1.00      4056
+```
+
+---
+
+## 2. Visualizations
+
+### Telemetry Signatures (Data Heatmap)
+This heatmap shows the **mean standardized values (z-scores)** of all 22 features for each of the 13 failure modes in the dataset. 
+- **X-axis**: 22 Features (7 log parameters + 15 engineering metrics)
+- **Y-axis**: 13 Failure Modes
+
+![Telemetry Signatures](C:/Users/ASUS/.gemini/antigravity-ide/brain/efee4357-bf00-47a5-9d00-f7cd1ebff4b8/telemetry_signatures.png)
+
+> [!NOTE]
+> We can clearly observe characteristic signatures. For example:
+> - **CPU_SATURATION** corresponds to high `cpu` metric.
+> - **MEMORY_LEAK** corresponds to high `heap` and `gc_p99`.
+> - **ERROR_STORM** corresponds to high `err` and `http5xx`.
+> - **DB_SLOWDOWN** corresponds to high `db_p99`.
+> - **DISK_IO_SATURATION** corresponds to high `disk_read` and `iops`.
+
+---
+
+### Logistic Regression Model Coefficients
+This heatmap shows the **model's learned coefficient weights** for mapping each feature (x-axis) to a failure mode (y-axis). It directly illustrates the classification algorithm's decision-making weight matrix.
+- **X-axis**: 22 Features
+- **Y-axis**: 13 Failure Modes
+
+![Logistic Regression Coefficients](C:/Users/ASUS/.gemini/antigravity-ide/brain/efee4357-bf00-47a5-9d00-f7cd1ebff4b8/model_coefficients.png)
+
+> [!TIP]
+> Positive weights (red) indicate features that strongly push the model to predict that specific failure mode. Negative weights (blue) act as counter-indicators.
+
+---
+
+### Random Forest Confusion Matrix
+This matrix validates that the model is making perfect predictions across all failure modes on the 4,056-row test set.
+
+![Confusion Matrix](C:/Users/ASUS/.gemini/antigravity-ide/brain/efee4357-bf00-47a5-9d00-f7cd1ebff4b8/confusion_matrix.png)
+
+---
+
+## 3. Files Created
+
+- [classify_telemetry.py](file:///c:/Users/ASUS/.gemini/antigravity-ide/scratch/telemetry_analysis/classify_telemetry.py): The main model training, evaluation, and plotting script.
+- [telemetry_signatures.png](file:///c:/Users/ASUS/.gemini/antigravity-ide/scratch/telemetry_analysis/telemetry_signatures.png): Output heatmap of feature profiles.
+- [model_coefficients.png](file:///c:/Users/ASUS/.gemini/antigravity-ide/scratch/telemetry_analysis/model_coefficients.png): Output heatmap of classification coefficients.
+- [confusion_matrix.png](file:///c:/Users/ASUS/.gemini/antigravity-ide/scratch/telemetry_analysis/confusion_matrix.png): Confusion matrix plot.
